@@ -1,24 +1,61 @@
-import React from 'react';
-import logo from './logo.svg';
-import './App.css';
+import React, { useState } from 'react';
+
+interface Todo {
+  id: number;
+  text: string;
+  completed: boolean;
+}
 
 function App() {
+  const [todos, setTodos] = useState<Todo[]>([]);
+  const [input, setInput] = useState<string>("");
+
+  // ✅ Define addTodo function
+  const addTodo = () => {
+    if (input.trim() === "") return;
+
+    const newTodo: Todo = {
+      id: Date.now(), // simple unique id
+      text: input,
+      completed: false,
+    };
+
+    setTodos([...todos, newTodo]);
+    setInput(""); // clear input after adding
+  };
+
+  const toggleTodo = (id: number) => {
+  const updatedTodos = todos.map(todo =>
+    todo.id === id ? { ...todo, completed: !todo.completed } : todo
+  );
+  setTodos(updatedTodos);
+};
+
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.tsx</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div>
+      <h1>To-Do App</h1>
+      <input
+        value={input}
+        onChange={(e) => setInput(e.target.value)}
+        placeholder="Enter a task"
+      />
+      <button onClick={addTodo}>Add</button>
+      <ul>
+        {todos.map((todo) => (
+    <li
+      key={todo.id}
+      onClick={() => toggleTodo(todo.id)}
+      style={{
+        textDecoration: todo.completed ? "line-through" : "none",
+        cursor: "pointer",
+        margin: "8px 0",
+      }}
+    >
+      {todo.text}
+    </li>
+  ))}
+      </ul>
     </div>
   );
 }
